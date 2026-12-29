@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240"
+      width="800" height="240" font-family="Arial,sans-serif" role="img">
+    <title>Calidad de 10 registros CSV</title>
+    <rect width="800" height="240" rx="18" fill="#10273b"/>
+    <text x="30" y="48" font-size="24" font-weight="bold" fill="white">Calidad del archivo</text>
+    <text x="770" y="47" font-size="17" fill="#cee1ed" text-anchor="end">10 filas de entrada</text>
+    <rect x="30" y="77" width="740" height="14" fill="#334e63"/>
+<rect x="30" y="77" width="370.0" height="14" fill="#59dfbc"/>
+    <text x="30" y="160" font-size="32" font-weight="bold" fill="#59dfbc">5</text>
+    <text x="30" y="193" font-size="17" fill="#edf6ff">Completos</text>
+<rect x="400.0" y="77" width="148.0" height="14" fill="#ffd078"/>
+    <text x="217" y="160" font-size="32" font-weight="bold" fill="#ffd078">2</text>
+    <text x="217" y="193" font-size="17" fill="#edf6ff">Por revisar</text>
+<rect x="548.0" y="77" width="148.0" height="14" fill="#b4abff"/>
+    <text x="404" y="160" font-size="32" font-weight="bold" fill="#b4abff">2</text>
+    <text x="404" y="193" font-size="17" fill="#edf6ff">Duplicados</text>
+<rect x="696.0" y="77" width="74.0" height="14" fill="#aec5d9"/>
+    <text x="591" y="160" font-size="32" font-weight="bold" fill="#aec5d9">1</text>
+    <text x="591" y="193" font-size="17" fill="#edf6ff">Vacíos</text>
+</svg>
