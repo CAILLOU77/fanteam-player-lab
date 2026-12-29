@@ -12,6 +12,27 @@ Compara proyecciones de fútbol por jugador, club y jornada. FanTeam y FPL Copil
 
 Los datos se guardan en el navegador mediante `localStorage`. El [script opcional de Playwright](scrape-fplcopilot.mjs) se ejecuta por separado.
 
+## Reproducir los casos de importación
+
+Al leer un CSV, JavaScript puede convertir un campo vacío en cero. En esta tabla un precio sin registrar queda fuera del filtro de precio máximo. Un cero explícito sigue siendo válido.
+
+| Entrada o acción | Resultado esperado |
+| --- | --- |
+| Buscar a Luna en el ejemplo y cambiar de pestaña | 5.2 puntos en FanTeam y 4.8 en Copilot |
+| Importar un archivo con otro club | Se limpian los filtros de la tabla anterior |
+| Importar un cero en GW1 y dejar GW3 vacío | La primera celda muestra 0.0 y la siguiente un guion |
+| Importar solo encabezados | Se rechaza el archivo y se conservan los datos previos |
+
+Para ejecutar [las pruebas de navegador](probar-tabla.mjs) con Node.js 22 desde la raíz del proyecto:
+
+```sh
+npm install
+npx playwright install chromium
+node probar-tabla.mjs
+```
+
+Las pruebas usan solo archivos locales y datos ficticios. Si guardaste datos con una versión anterior, importa de nuevo el archivo original para recuperar los campos que antes se convirtieron en ceros.
+
 ## Calidad de datos · Marcador CSV
 
 [Ver herramienta y ejemplos](marcador-csv/) · [Revisar ocho pruebas](marcador-csv/test_limpiar.py) · [Ver ejecuciones](https://github.com/CAILLOU77/fanteam-player-lab/actions/workflows/validacion.yml)
