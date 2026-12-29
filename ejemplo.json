@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Leo Luna",
+    "club": "Puerto",
+    "pos": "FWD",
+    "price": 7.5,
+    "gw": 1,
+    "fan_gw1": 5.2,
+    "fan_gw3": 12.6
+  },
+  {
+    "name": "Leo Luna",
+    "club": "Puerto",
+    "pos": "FWD",
+    "price": 7.5,
+    "gw": 1,
+    "xpts": 4.8
+  },
+  {
+    "name": "Iván Ríos",
+    "club": "Bahía",
+    "pos": "DEF",
+    "price": 4.5,
+    "gw": 1,
+    "fan_gw1": 3.2
+  },
+  {
+    "name": "Iván Ríos",
+    "club": "Bahía",
+    "pos": "DEF",
+    "price": 4.5,
+    "gw": 1,
+    "xpts": 3.9
+  }
+]
