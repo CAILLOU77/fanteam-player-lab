@@ -1,3 +1,7 @@
+[![Player Lab · Empate · dato pendiente](portada.svg)](https://caillou77.github.io/CAILLOU77/#marcador)
+
+[![Pruebas](https://github.com/CAILLOU77/fanteam-player-lab/actions/workflows/validacion.yml/badge.svg)](https://github.com/CAILLOU77/fanteam-player-lab/actions/workflows/validacion.yml) · [Portafolio](https://caillou77.github.io/CAILLOU77/#marcador) · [English](https://caillou77.github.io/CAILLOU77/en.html)
+
 # FanTeam Player Lab
 
 **JavaScript · Playwright · Python**
