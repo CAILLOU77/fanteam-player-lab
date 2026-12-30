@@ -42,6 +42,10 @@ class PruebasCSV(unittest.TestCase):
     def test_comillas_y_acentos(self):
         self.ejecutar('\ufeffid,equipo\n02,"León, Sur"\n')
         self.assertEqual(self.filas(), [["02", "León, Sur"]])
+        self.salida = self.salida.with_name("multilinea")
+        resumen = self.ejecutar('id,equipo\n003,"Peña ""Azul""\nNorte"\n003,"Peña ""Azul""\nNorte"\n')
+        self.assertEqual(self.filas(), [["003", 'Peña "Azul"\nNorte']])
+        self.assertEqual(resumen["Duplicados"], 1)
 
     def test_punto_y_coma(self):
         self.ejecutar("id;equipo\n3; Norte \n", ";")
@@ -49,6 +53,10 @@ class PruebasCSV(unittest.TestCase):
         self.assertEqual(salida, "id;equipo\n3;Norte\n")
 
     def test_entrada_invalida(self):
+        # Un error al final del archivo tampoco debe dejar resultados parciales.
+        with self.assertRaisesRegex(ValueError, "Línea 4"):
+            self.ejecutar("id,gol\n01,0\n02,1\n03,2,3\n")
+        self.assertFalse(self.salida.exists())
         for contenido in ["", "id, id", "id,", "id,gol\n4", 'id,gol\n4,"2']:
             with self.subTest(csv=contenido):
                 with self.assertRaises((ValueError, csv.Error)):
