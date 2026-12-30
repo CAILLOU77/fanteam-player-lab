@@ -23,6 +23,11 @@ try {
   assert.equal(await rows.locator('.score').first().textContent(), '5.2');
   await page.locator('#copilotTab').click();
   assert.equal(await page.locator('#copilotBody .score').first().textContent(), '4.8');
+  assert.equal(await page.locator('#copilotTab').getAttribute('aria-controls'), 'copilotPanel');
+  assert.equal(await page.locator('#copilotPanel').isVisible(), true);
+  await page.locator('#copilotTab').press('ArrowLeft');
+  assert.equal(await page.locator('#fanTab').getAttribute('aria-selected'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'fanTab');
   await page.locator('#fanTab').click();
   console.log('OK · modelos separados');
 

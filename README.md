@@ -8,6 +8,10 @@
 
 Compara proyecciones de fútbol por jugador, club y jornada. FanTeam y FPL Copilot usan sistemas de puntuación distintos, por eso los resultados se muestran en pestañas independientes.
 
+## Comparar sin ratón
+
+Abre [index.html](index.html) e importa [ejemplo.json](ejemplo.json), o ejecuta `node probar-tabla.mjs`. Además de separar los dos modelos, las pestañas ahora conservan `aria-selected`, panel asociado y navegación con `←`/`→`, verificadas en el recorrido de Playwright.
+
 ## Probar la tabla sin instalar paquetes
 
 1. Descarga el repositorio y abre [index.html](index.html) en el navegador.
