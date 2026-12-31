@@ -29,7 +29,18 @@ Al leer un CSV, JavaScript puede convertir un campo vacío en cero. En esta tabl
 | Buscar a Luna en el ejemplo y cambiar de pestaña | 5.2 puntos en FanTeam y 4.8 en Copilot |
 | Importar un archivo con otro club | Se limpian los filtros de la tabla anterior |
 | Importar un cero en GW1 y dejar GW3 vacío | La primera celda muestra 0.0 y la siguiente un guion |
-| Importar solo encabezados | Se rechaza el archivo y se conservan los datos previos |
+| Importar solo encabezados, nombres de columna vacíos o repetidos, comillas mal cerradas o filas con columnas de más o de menos | Se rechaza el archivo completo y se conserva la tabla anterior incluso al recargar |
+| Importar un nombre entre comillas con una coma o un salto de línea | El nombre ocupa una sola celda |
+
+**Cómo reproducir un fallo de importación.** Carga el ejemplo y guarda este texto como un CSV. La segunda fila de datos tiene dos columnas. La tabla debe indicar que esperaba tres y conservar a Luna.
+
+```csv
+name,club,gw1
+Luna,Norte,3
+Ríos,Sur
+```
+
+Para indicar una proyección pendiente, deja explícitamente vacía la última celda con una coma final (`Ríos,Sur,`).
 
 Para ejecutar [las pruebas de navegador](probar-tabla.mjs) con Node.js 22 desde la raíz del proyecto:
 
