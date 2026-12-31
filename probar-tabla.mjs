@@ -49,12 +49,29 @@ try {
   assert.equal(await rows.count(), 1);
   console.log('OK · un precio desconocido no equivale a cero');
 
+  // Un error en la última fila tampoco debe reemplazar una tabla válida.
+  for (const invalid of [
+    'name,club,gw1\nLuna,Norte,3\nRíos,Sur',
+    'name,club\nLuna,Norte,2',
+    'name,club\n"Ríos,Sur',
+    'name,NAME\nLuna,Sol',
+    'name,,gw1\nLuna,Sol,1',
+    'name,club\nLu"na",Norte',
+    'name,club\n"Luna"a,Norte',
+  ]) {
+    await csv(invalid);
+    assert.match(await page.locator('#status').textContent(), /Importación rechazada/);
+    assert.equal(await rows.locator('.player').textContent(), 'Reyes, Sol');
+  }
   await csv('name,club,gw1');
   assert.match(await page.locator('#status').textContent(), /Importación rechazada/);
   await page.reload();
   assert.equal(await rows.locator('.player').textContent(), 'Reyes, Sol');
+  await csv('\uFEFF"name",club,gw1\r\n"Reyes ""Sol""\nJr.",Sur,0\r\n');
+  assert.equal(await rows.locator('.player').textContent(), 'Reyes "Sol"\nJr.');
+  assert.equal(await rows.locator('.score').first().textContent(), '0.0');
   assert.deepEqual(errors, []);
-  console.log('OK · un archivo sin filas no sustituye los datos guardados');
+  console.log('OK · persistencia ante CSV inválido, comillas y saltos de línea');
 } finally {
   await browser.close();
 }

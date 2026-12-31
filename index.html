@@ -20,7 +20,61 @@
   if (v == null || txt(v) === '') return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
-},first=(o,ks)=>{for(const k of ks)if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k];return''},csv=s=>{const rs=[],out=[];let r=[],c='',q=false;for(let i=0;i<s.length;i++){const x=s[i],n=s[i+1];if(x==='"'&&q&&n==='"'){c+='"';i++}else if(x==='"')q=!q;else if(x===','&&!q){r.push(c);c=''}else if((x==='\n'||x==='\r')&&!q){if(x==='\r'&&n==='\n')i++;r.push(c);if(r.some(v=>v.trim()))rs.push(r);r=[];c=''}else c+=x}if(c||r.length){r.push(c);rs.push(r)}const h=(rs.shift()||[]).map(v=>v.trim().toLowerCase());return rs.map(v=>Object.fromEntries(h.map((k,i)=>[k,v[i]??''])))},norm=(o,i)=>{const model=(txt(first(o,['model','source','provider'])).toLowerCase().includes('copilot')||txt(o.expected_points)!==''||txt(o.xpts)!=='')?'copilot':'fan';return{model,id:txt(first(o,['fpl_id','id','player_id'])),code:txt(first(o,['fpl_code','code'])),name:txt(first(o,['name','player','player_name','web_name','alias'])),alias:txt(first(o,['alias','web_name','surname'])),club:txt(first(o,['club','team','team_code','club_code'])),pos:txt(first(o,['pos','position','element_type'])).toUpperCase(),price:num(first(o,['price','now_cost','cost'])),gw:num(first(o,['gameweek','gw','gw_origin','origin_gw'])),fan:{gw1:num(first(o,['fan_gw1','projection_gw1','gw1','projection'])),gw3:num(first(o,['fan_gw3','projection_gw3','gw3'])),gw6:num(first(o,['fan_gw6','projection_gw6','gw6'])),status:txt(first(o,['status','availability']))},copilot:{gw1:num(first(o,['copilot_gw1','xpts_gw1','expected_gw1','expected_points','xpts'])),gw2:num(first(o,['copilot_gw2','xpts_gw2','expected_gw2'])),gw3:num(first(o,['copilot_gw3','xpts_gw3','expected_gw3'])),updated:txt(first(o,['updated_at','updatedAt','date','as_of']))},i}},payload=p=>Array.isArray(p)?p:Array.isArray(p?.records)?p.records:Array.isArray(p?.players)?p.players:[...(Array.isArray(p?.fanTeam)?p.fanTeam.map(x=>({...x,model:'fan'})):[]),...(Array.isArray(p?.fplCopilot)?p.fplCopilot.map(x=>({...x,model:'copilot'})):[])],fmt=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toFixed(1):esc(v),uniq=a=>[...new Set(a.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'es')),filtered=()=>S.rows.filter(r=>{const f=S.f,hay=`${r.name} ${r.alias} ${r.club} ${r.id} ${r.code}`.toLowerCase();return(!f.search||hay.includes(f.search.toLowerCase()))&&(!f.club||r.club===f.club)&&(!f.pos||r.pos===f.pos)&&(!f.gw||r.gw===Number(f.gw))&&(!f.price||(r.price!==null&&r.price<=Number(f.price)))}),render=()=>{const rows=filtered().filter(r=>r.model===S.model);$('count').textContent=rows.length;$('status').innerHTML=`<b>${S.rows.length} registros</b> cargados localmente`;$('fanBody').innerHTML=S.model==='fan'?rows.map(r=>`<tr><td><span class="player">${esc(r.name||r.alias||'Sin nombre')}</span><br><span class="meta">${esc(r.id||r.code||'ID pendiente')}</span></td><td>${esc(r.club||'—')}</td><td><span class="pill">${esc(r.pos||'—')}</span></td><td>GW${fmt(r.gw)}</td><td class="num">${fmt(r.price)}</td><td class="num score">${fmt(r.fan.gw1)}</td><td class="num score">${fmt(r.fan.gw3)}</td><td class="num score">${fmt(r.fan.gw6)}</td><td>${esc(r.fan.status||'Disponible')}</td></tr>`).join(''):'';$('copilotBody').innerHTML=S.model==='copilot'?rows.map(r=>`<tr><td><span class="player">${esc(r.name||r.alias||'Sin nombre')}</span><br><span class="meta">${esc(r.id||r.code||'ID pendiente')}</span></td><td>${esc(r.club||'—')}</td><td><span class="pill">${esc(r.pos||'—')}</span></td><td>GW${fmt(r.gw)}</td><td class="num">${fmt(r.price)}</td><td class="num score">${fmt(r.copilot.gw1)}</td><td class="num score">${fmt(r.copilot.gw2)}</td><td class="num score">${fmt(r.copilot.gw3)}</td><td>${esc(r.copilot.updated||'—')}</td></tr>`).join(''):'';$('fanEmpty').classList.toggle('hide',S.model!=='fan'||rows.length>0);$('copilotEmpty').classList.toggle('hide',S.model!=='copilot'||rows.length>0);
+},first=(o,ks)=>{for(const k of ks)if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k];return''};
+
+function csv(source) {
+  const records = [];
+  let row = [], field = '', quoted = false, closed = false;
+  function finishField() {
+    row.push(field);
+    field = '';
+    closed = false;
+  }
+  function finishRow() {
+    finishField();
+    if (row.some(value => value.trim())) records.push(row);
+    row = [];
+  }
+
+  const text = source.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch !== '"') field += ch;
+      else if (text[i + 1] === '"') { field += '"'; i++; }
+      else { quoted = false; closed = true; }
+    } else if (ch === ',') {
+      finishField();
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      finishRow();
+    } else if (closed) {
+      if (ch !== ' ' && ch !== '\t') throw Error('Texto inesperado después de las comillas');
+    } else if (ch === '"') {
+      if (field.trim()) throw Error('Comillas dentro de un campo sin delimitar');
+      field = '';
+      quoted = true;
+    } else {
+      field += ch;
+    }
+  }
+  if (quoted) throw Error('Campo con comillas sin cerrar');
+  finishRow();
+
+  const headers = (records.shift() || []).map(value => value.trim().toLowerCase());
+  if (!headers.length || headers.includes('') || new Set(headers).size !== headers.length) {
+    throw Error('Se requieren encabezados únicos y con nombre');
+  }
+  return records.map((values, i) => {
+    if (values.length !== headers.length) {
+      throw Error('Registro ' + (i + 1) + ' de datos con ' + values.length +
+                  ' columnas. Se esperaban ' + headers.length);
+    }
+    return Object.fromEntries(headers.map((name, index) => [name, values[index]]));
+  });
+}
+
+const norm=(o,i)=>{const model=(txt(first(o,['model','source','provider'])).toLowerCase().includes('copilot')||txt(o.expected_points)!==''||txt(o.xpts)!=='')?'copilot':'fan';return{model,id:txt(first(o,['fpl_id','id','player_id'])),code:txt(first(o,['fpl_code','code'])),name:txt(first(o,['name','player','player_name','web_name','alias'])),alias:txt(first(o,['alias','web_name','surname'])),club:txt(first(o,['club','team','team_code','club_code'])),pos:txt(first(o,['pos','position','element_type'])).toUpperCase(),price:num(first(o,['price','now_cost','cost'])),gw:num(first(o,['gameweek','gw','gw_origin','origin_gw'])),fan:{gw1:num(first(o,['fan_gw1','projection_gw1','gw1','projection'])),gw3:num(first(o,['fan_gw3','projection_gw3','gw3'])),gw6:num(first(o,['fan_gw6','projection_gw6','gw6'])),status:txt(first(o,['status','availability']))},copilot:{gw1:num(first(o,['copilot_gw1','xpts_gw1','expected_gw1','expected_points','xpts'])),gw2:num(first(o,['copilot_gw2','xpts_gw2','expected_gw2'])),gw3:num(first(o,['copilot_gw3','xpts_gw3','expected_gw3'])),updated:txt(first(o,['updated_at','updatedAt','date','as_of']))},i}},payload=p=>Array.isArray(p)?p:Array.isArray(p?.records)?p.records:Array.isArray(p?.players)?p.players:[...(Array.isArray(p?.fanTeam)?p.fanTeam.map(x=>({...x,model:'fan'})):[]),...(Array.isArray(p?.fplCopilot)?p.fplCopilot.map(x=>({...x,model:'copilot'})):[])],fmt=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toFixed(1):esc(v),uniq=a=>[...new Set(a.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'es')),filtered=()=>S.rows.filter(r=>{const f=S.f,hay=`${r.name} ${r.alias} ${r.club} ${r.id} ${r.code}`.toLowerCase();return(!f.search||hay.includes(f.search.toLowerCase()))&&(!f.club||r.club===f.club)&&(!f.pos||r.pos===f.pos)&&(!f.gw||r.gw===Number(f.gw))&&(!f.price||(r.price!==null&&r.price<=Number(f.price)))}),render=()=>{const rows=filtered().filter(r=>r.model===S.model);$('count').textContent=rows.length;$('status').innerHTML=`<b>${S.rows.length} registros</b> cargados localmente`;$('fanBody').innerHTML=S.model==='fan'?rows.map(r=>`<tr><td><span class="player">${esc(r.name||r.alias||'Sin nombre')}</span><br><span class="meta">${esc(r.id||r.code||'ID pendiente')}</span></td><td>${esc(r.club||'—')}</td><td><span class="pill">${esc(r.pos||'—')}</span></td><td>GW${fmt(r.gw)}</td><td class="num">${fmt(r.price)}</td><td class="num score">${fmt(r.fan.gw1)}</td><td class="num score">${fmt(r.fan.gw3)}</td><td class="num score">${fmt(r.fan.gw6)}</td><td>${esc(r.fan.status||'Disponible')}</td></tr>`).join(''):'';$('copilotBody').innerHTML=S.model==='copilot'?rows.map(r=>`<tr><td><span class="player">${esc(r.name||r.alias||'Sin nombre')}</span><br><span class="meta">${esc(r.id||r.code||'ID pendiente')}</span></td><td>${esc(r.club||'—')}</td><td><span class="pill">${esc(r.pos||'—')}</span></td><td>GW${fmt(r.gw)}</td><td class="num">${fmt(r.price)}</td><td class="num score">${fmt(r.copilot.gw1)}</td><td class="num score">${fmt(r.copilot.gw2)}</td><td class="num score">${fmt(r.copilot.gw3)}</td><td>${esc(r.copilot.updated||'—')}</td></tr>`).join(''):'';$('fanEmpty').classList.toggle('hide',S.model!=='fan'||rows.length>0);$('copilotEmpty').classList.toggle('hide',S.model!=='copilot'||rows.length>0);
   const empty = $(S.model + 'Empty');
   if (!rows.length && S.rows.some(r=>r.model===S.model)) {
     empty.querySelector('strong').textContent = 'Sin coincidencias';
